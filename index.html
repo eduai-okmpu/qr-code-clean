@@ -1,56 +1,67 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f7f8fc" />
-  <title>QR Code — личный кабинет</title>
-  <style>
-    :root{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18212f;background:#f7f8fc;font-synthesis:none;text-rendering:optimizeLegibility}*{box-sizing:border-box}body{margin:0;min-height:100vh}button,input{font:inherit}button{cursor:pointer}.shell{max-width:1120px;margin:auto;padding:24px 32px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:72px}.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:19px;letter-spacing:-.03em}.mark{display:grid;place-items:center;width:38px;height:38px;background:#5b5ce2;color:white;border-radius:12px;font-size:20px}.support{color:#667085;text-decoration:none;font-size:14px}.support:hover{color:#5051c8}.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:72px;align-items:center}.intro{padding-bottom:30px}.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#6566d8}.intro h1{font-size:clamp(38px,5vw,62px);line-height:1.05;letter-spacing:-.055em;margin:18px 0;color:#171d2a}.intro p{font-size:18px;line-height:1.65;color:#667085;max-width:470px;margin:0}.features{display:flex;gap:22px;flex-wrap:wrap;margin-top:30px;color:#555f70;font-size:13px}.features span:before{content:"✓";color:#5b5ce2;font-weight:800;margin-right:8px}.card{background:#fff;border:1px solid #e6e8ef;border-radius:20px;padding:30px;box-shadow:0 18px 50px #18234a0b}.tabs{display:grid;grid-template-columns:1fr 1fr;background:#f2f3f8;padding:4px;border-radius:11px;margin-bottom:25px}.tabs button{border:0;border-radius:8px;padding:11px;background:transparent;color:#697386;font-weight:650}.tabs button.active{background:white;color:#222b3c;box-shadow:0 1px 4px #18234a1a}.card h2{margin:0 0 7px;font-size:23px;letter-spacing:-.035em}.sub{margin:0 0 22px;color:#788294;font-size:14px}.field{display:block;margin:14px 0}.field span{display:block;margin-bottom:7px;color:#465163;font-weight:600;font-size:13px}.field input{width:100%;border:1px solid #dce0e8;border-radius:10px;padding:12px 13px;outline:none;color:#202939;background:#fff}.field input:focus{border-color:#7475ed;box-shadow:0 0 0 3px #696af01c}.primary{width:100%;border:0;border-radius:10px;padding:13px;background:#5b5ce2;color:white;font-weight:700;margin-top:9px}.primary:hover{background:#4d4ecb}.linkbtn{border:0;background:none;color:#5557d2;font-weight:650;padding:12px 0}.row{display:flex;justify-content:flex-end}.notice{display:none;border-radius:9px;padding:11px 13px;margin:12px 0;font-size:13px;line-height:1.45}.notice.show{display:block}.notice.error{background:#fff0f0;color:#9e3131}.notice.ok{background:#edf9f1;color:#287044}.fine{color:#8a93a2;font-size:12px;line-height:1.55;margin:18px 0 0}.dashboard{display:none}.welcome{display:flex;justify-content:space-between;gap:20px;align-items:start}.welcome h2{font-size:28px}.logout{border:1px solid #dce0e8;background:white;border-radius:9px;padding:9px 13px;color:#566070;font-weight:600}.account{margin-top:24px;padding:18px;border-radius:12px;background:#f7f8fc}.account small{display:block;color:#788294;margin-bottom:6px}.account strong{font-size:15px;overflow-wrap:anywhere}.admin-panel{display:none;margin-top:16px;padding:16px;border:1px solid #d9dafb;border-radius:12px;background:#f4f4ff;color:#3b3d86}.admin-panel strong{display:block;margin-bottom:5px}.admin-panel span{font-size:13px;line-height:1.5}.empty{margin-top:16px;padding:22px;border:1px dashed #d7dbe6;border-radius:13px;color:#7b8493;text-align:center;line-height:1.55}.empty b{display:block;color:#343d4d;margin-bottom:5px}.footer{border-top:1px solid #e8eaf0;margin-top:68px;padding-top:18px;display:flex;justify-content:space-between;color:#929aa8;font-size:12px}.footer a{color:#7771db;text-decoration:none}@media(max-width:780px){.shell{padding:18px}.top{margin-bottom:40px}.hero{grid-template-columns:1fr;gap:28px}.intro{padding:0}.intro h1{font-size:43px}.intro p{font-size:16px}.card{padding:23px}.footer{margin-top:40px}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf6e9">
+<meta name="description" content="Make a QR code for a website, text, Wi-Fi, contact, email, phone or location. Customize and download it as a PNG or SVG in your browser.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://qr-code-4e32c.firebaseapp.com; frame-src https://qr-code-4e32c.firebaseapp.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<title>QR Code — Share what matters</title>
+<link rel="icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./app.js"></script>
 </head>
 <body>
-  <main class="shell">
-    <header class="top"><div class="brand"><span class="mark">⌗</span> QR Code</div><a class="support" href="mailto:qrcode.support@gmail.com">Поддержка ↗</a></header>
-    <section class="hero">
-      <div class="intro"><div class="eyebrow">Пространство для ваших QR-кодов</div><h1>Всё нужное<br>в одном кабинете</h1><p>Создавайте и управляйте QR-кодами. Войдите или создайте аккаунт, чтобы начать.</p><div class="features"><span>Личный кабинет</span><span>Безопасный вход</span></div></div>
-      <section class="card" id="authCard">
-        <div class="tabs"><button id="tabLogin" class="active" type="button">Вход</button><button id="tabSignup" type="button">Регистрация</button></div>
-        <div id="authForm">
-          <h2 id="formTitle">С возвращением</h2><p class="sub" id="formSub">Войдите в свой аккаунт QR Code</p>
-          <div id="nameWrap" class="field" hidden><span>Ваше имя</span><input id="name" autocomplete="name" placeholder="Например, Алексей"></div>
-          <label class="field"><span>Email</span><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-          <label class="field"><span>Пароль</span><input id="password" type="password" autocomplete="current-password" placeholder="Не менее 6 символов" required></label>
-          <div class="row" id="forgotRow"><button id="forgot" class="linkbtn" type="button">Забыли пароль?</button></div>
-          <div id="notice" class="notice" role="status"></div>
-          <button class="primary" id="submit" type="button">Войти</button>
-          <p class="fine">Продолжая, вы создаёте защищённую сессию Firebase Authentication.</p>
-        </div>
-        <div class="dashboard" id="dashboard">
-          <div class="welcome"><div><div class="eyebrow">Личный кабинет</div><h2 id="welcome">Здравствуйте!</h2></div><button class="logout" id="logout" type="button">Выйти</button></div>
-          <p class="sub">Ваш аккаунт QR Code готов.</p>
-          <div class="account"><small>Электронная почта</small><strong id="accountEmail"></strong></div>
-          <div class="admin-panel" id="adminPanel"><strong>Администратор проекта</strong><span>Адрес подтверждён. Это первый административный аккаунт QR Code.</span></div>
-          <div class="empty"><b>Ваши QR-коды появятся здесь</b>Раздел создания QR-кодов добавим следующим этапом.</div>
-          <div id="noticeDash" class="notice" role="status"></div>
-        </div>
-      </section>
-    </section>
-    <footer class="footer"><span>© 2026 QR Code</span><a href="mailto:qrcode.support@gmail.com">qrcode.support@gmail.com</a></footer>
-  </main>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-    import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification, updateProfile, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-    const firebaseConfig = { apiKey:"AIzaSyA6erK9vjdS543Hq3a7O67QeaaSlm_W4rQ", authDomain:"qr-code-4e32c.firebaseapp.com", projectId:"qr-code-4e32c", storageBucket:"qr-code-4e32c.firebasestorage.app", messagingSenderId:"207121543512", appId:"1:207121543512:web:5e83decebf4ee9ffaa352d" };
-    const auth=getAuth(initializeApp(firebaseConfig)); let signup=false;
-    const $=id=>document.getElementById(id), notice=$("notice");
-    function message(text,type="error",target=notice){target.textContent=text;target.className=`notice show ${type}`}
-    function setMode(next){signup=next;$("tabLogin").classList.toggle("active",!next);$("tabSignup").classList.toggle("active",next);$("nameWrap").hidden=!next;$ ("forgotRow").style.display=next?"none":"flex";$ ("formTitle").textContent=next?"Создать аккаунт":"С возвращением";$ ("formSub").textContent=next?"Регистрация займёт всего минуту":"Войдите в свой аккаунт QR Code";$ ("submit").textContent=next?"Зарегистрироваться":"Войти";$ ("password").autocomplete=next?"new-password":"current-password";notice.className="notice"}
-    $("tabLogin").onclick=()=>setMode(false);$("tabSignup").onclick=()=>setMode(true);
-    $("submit").onclick=async()=>{notice.className="notice";const email=$("email").value.trim(),password=$("password").value,name=$("name").value.trim();if(!email||!password){message("Укажите email и пароль.");return}try{if(signup){if(password.length<6){message("Пароль должен содержать не менее 6 символов.");return}const cred=await createUserWithEmailAndPassword(auth,email,password);if(name)await updateProfile(cred.user,{displayName:name});await sendEmailVerification(cred.user);message("Аккаунт создан. Мы отправили письмо для подтверждения адреса.","ok")}else{await signInWithEmailAndPassword(auth,email,password)}}catch(e){const map={"auth/email-already-in-use":"Этот email уже зарегистрирован.","auth/invalid-email":"Проверьте формат email.","auth/weak-password":"Выберите более надёжный пароль.","auth/invalid-credential":"Неверный email или пароль.","auth/too-many-requests":"Слишком много попыток. Попробуйте позже.","auth/network-request-failed":"Нет соединения. Проверьте интернет."};message(map[e.code]||"Не удалось выполнить действие. Попробуйте ещё раз.")}};
-    $("forgot").onclick=async()=>{const email=$("email").value.trim();if(!email){message("Сначала укажите email.");return}try{await sendPasswordResetEmail(auth,email);message("Если аккаунт существует, письмо для сброса пароля уже отправлено.","ok")}catch(e){message(e.code==="auth/invalid-email"?"Проверьте формат email.":"Не удалось отправить письмо. Попробуйте позже.")}};
-    $("logout").onclick=()=>signOut(auth);
-    onAuthStateChanged(auth,async user=>{if(user){try{await user.reload()}catch{}const current=auth.currentUser||user;$("authForm").style.display="none";$("dashboard").style.display="block";$("welcome").textContent=`Здравствуйте${current.displayName?`, ${current.displayName}`:""}!`;$ ("accountEmail").textContent=current.email||"";let isAdmin=false;try{const token=await current.getIdTokenResult(true);isAdmin=token.claims.admin===true&&current.emailVerified}catch{}$("adminPanel").style.display=isAdmin?"block":"none";if(!current.emailVerified)message("Подтвердите email по ссылке из письма.","ok",$("noticeDash"))}else{$("authForm").style.display="block";$("dashboard").style.display="none";$("adminPanel").style.display="none"}});
-  </script>
+<div class="landscape" aria-hidden="true">
+<div class="sun"></div>
+<svg class="birds" viewBox="0 0 150 80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M11 49q12-4 18 5q4-12 19-14"/><path d="M64 16q14-3 22 7Q92 9 108 9"/><path d="M101 57q10-3 16 4q3-9 15-11"/></svg>
+<svg class="scene" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+<defs><filter id="qrm-grain"><feTurbulence type="fractalNoise" baseFrequency=".53" numOctaves="3" stitchTiles="stitch"/></filter></defs>
+
+<path fill="#e4e7d3" d="M0 267Q81 230 165 294T357 314Q452 304 523 320T703 272Q818 211 870 246T1000 173V600H0Z"/>
+<path class="ridge" fill="#c2d3bb" d="M0 327Q102 259 179 306T362 369L534 375Q723 319 780 349T1000 237V600H0Z"/>
+<path fill="#91b5a3" d="M0 292Q77 312 117 355T248 410Q314 396 440 416T687 406C802 353 850 413 1000 326V600H0Z"/>
+<path class="foothills" fill="#689582" d="M0 386Q94 352 168 407T417 491Q630 484 741 429T1000 388V600H0Z"/>
+<path fill="#417560" d="M0 408C96 417 165 483 269 494Q533 529 748 477T1000 433V600H0Z"/>
+<path fill="#2c594c" d="M0 538Q153 462 362 527T710 544Q800 505 1000 461V600H0Z"/>
+<g class="pines"></g>
+<path fill="#173f36" d="M0 518Q104 492 256 546T538 583C793 592 838 504 1000 518V600H0Z"/>
+<path fill="#11352e" d="M0 552Q70 513 242 568T609 600H0ZM1000 546Q895 546 735 600H1000Z"/>
+<rect width="1000" height="600" opacity=".105" filter="url(#qrm-grain)"/>
+</svg>
+</div>
+<header><a class="brand" href="./" aria-label="QR Code home"><svg class="logo" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H13V13H0ZM4 4V9H9V4ZM17 0H30V13H17ZM21 4V9H26V4ZM0 17H13V30H0ZM4 21V26H9V21Z"/><path d="M17 17H23V23H17ZM24 24H30V30H24ZM25 17H30V21H25ZM17 25H21V30H17Z"/></svg>QR Code</a>
+<nav><button class="quiet" id="library"><i data-i="folder"></i>My codes</button><button class="outline" id="account"><i data-i="user"></i><span id="accountLabel">Sign in</span></button></nav></header>
+<main>
+<div class="intro"><h1>Share <em>what matters</em></h1><p>Create a QR code in seconds. No sign-up needed.</p></div>
+<section id="studio" aria-label="QR code generator">
+<div class="formside">
+<div class="typebar"><label class="type"><i id="typeIcon"></i><select id="type" aria-label="QR code type"></select><i data-i="chevron-down"></i></label>
+<button id="new" title="Start a new code" class="icon" aria-label="New code"><i data-i="plus"></i></button></div>
+<div id="editing" hidden></div>
+<form id="fields" novalidate autocomplete="off"></form>
+<div class="settings"><span>Dot shape</span><div id="shapes" aria-label="Dot shape" role="group"><button data-form="square" aria-label="Square dots" title="Square"><b></b></button><button data-form="rounded" aria-label="Rounded dots" title="Rounded"><b></b></button><button data-form="circle" aria-label="Round dots" title="Round"><b></b></button></div></div>
+<details id="design"><summary><i data-i="sliders-horizontal"></i>Customize <span class="swatches"><b id="inkChip"></b><b id="paperChip"></b></span><i data-i="chevron-down"></i></summary>
+<div class="grid">
+<label>Dots<input id="ink" type="color"></label><label>Background<input id="paper" type="color"></label>
+<label>Size<select id="size"></select></label><label>Margin<select id="margin"></select></label>
+</div>
+<label class="logoUpload"><i data-i="plus"></i><span id="uploadText">Add a logo</span><input id="logo" type="file" aria-label="Choose a logo" accept="image/png,image/jpeg,image/webp"></label>
+<div id="logoOptions" hidden><label>Logo size<select id="logoSize"><option value="10">Small · 10%</option><option value="14">Medium · 14%</option><option value="18">Large · 18%</option></select></label><button id="removeLogo" class="link">Remove logo</button></div>
+<div class="designActions"><button class="link" id="reset">Reset style</button><button class="link" id="copy">Copy content</button></div></details>
+</div>
+<div class="result"><div id="proof"><img id="preview" alt="Your QR code"><div id="empty" hidden><i data-i="qr"></i>Preview</div></div>
+<button id="exportSettings" class="quiet" title="Change size or format"><span id="spec"></span><i data-i="chevron-down"></i></button>
+<div id="exportOptions" hidden><label>Format<select id="format"><option>PNG</option><option>SVG</option></select></label><label>Size<select id="exportSize"></select></label></div>
+</div>
+<div id="actions"><p id="feedback" role="status" hidden></p>
+<div class="actionrow"><button id="download" class="primary"><i data-i="download"></i><span id="downloadLabel">Download PNG</span></button><button id="save" class="outline" aria-label="Save to my codes" title="Save to my codes"><i data-i="bookmark"></i></button></div></div>
+</section>
+<noscript>Turn on JavaScript to generate a QR code in your browser.</noscript>
+</main>
+<footer><div><button id="motion" aria-label="Pause animation"></button><button id="privacy">Privacy</button></div><a href="mailto:qrcode.support@gmail.com">Support <i data-i="arrow"></i></a></footer>
+<dialog id="modal" aria-labelledby="heading"><div class="dialoghead"><h2 id="heading"></h2><button id="close" class="icon" aria-label="Close"><i data-i="close"></i></button></div><div id="panel"></div><p id="notice" role="status" hidden></p></dialog>
+<div id="toast" role="status" hidden></div>
 </body>
 </html>

@@ -1,0 +1,59 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    function str(value, max) {
+      return value is string && value.size() <= max;
+    }
+    function present(value, max) {
+      return str(value, max) && value.size() > 0;
+    }
+    function validFields(t, v) {
+      return v is map && (
+        (t == 'url' && v.keys().hasOnly(['url']) && present(v.url, 1024)) ||
+        (t == 'text' && v.keys().hasOnly(['text']) && present(v.text, 2000)) ||
+        (t == 'phone' && v.keys().hasOnly(['phone']) && present(v.phone, 64)) ||
+        (t == 'email' && v.keys().hasOnly(['email','subject','body']) &&
+          present(v.email, 320) && str(v.get('subject',''), 1024) && str(v.get('body',''), 2000)) ||
+        (t == 'geo' && v.keys().hasOnly(['lat','lng']) && present(v.lat, 32) && present(v.lng, 32)) ||
+        (t == 'wifi' && v.keys().hasOnly(['ssid','security','hidden']) &&
+          present(v.ssid, 32) && v.security == 'nopass' && v.hidden is bool) ||
+        (t == 'contact' && v.keys().hasOnly(['first','last','company','phone','email','url']) &&
+          v.keys().hasAny(['first','last','company']) &&
+          str(v.get('first',''), 256) && str(v.get('last',''), 256) &&
+          str(v.get('company',''), 256) && str(v.get('phone',''), 64) &&
+          str(v.get('email',''), 320) && str(v.get('url',''), 1024))
+      );
+    }
+    function validStyle(s) {
+      return s is map &&
+        s.keys().hasOnly(['ink','paper','size','margin','shape','logo','logoSize']) &&
+        s.ink is string && s.ink.matches('#[0-9A-Fa-f]{6}') &&
+        s.paper is string && s.paper.matches('#[0-9A-Fa-f]{6}') &&
+        s.size is int && s.size in [256,512,1024,2048,4096] &&
+        s.margin is int && s.margin >= 4 && s.margin <= 12 &&
+        s.shape in ['square','rounded','circle'] &&
+        s.logoSize is int && s.logoSize in [10,14,18] &&
+        str(s.logo, 160000) && (s.logo == '' || s.logo.matches('data:image/png;base64,[A-Za-z0-9+/]+=*'));
+    }
+    function valid(uid,d) {
+      return d.keys().hasOnly(['uid','name','type','values','style','format','createdAt','updatedAt']) &&
+        d.uid == uid && present(d.name,80) && d.format in ['PNG','SVG'] &&
+        d.createdAt is timestamp && d.updatedAt == request.time &&
+        validFields(d.type,d.values) && validStyle(d.style);
+    }
+    match /users/{uid}/qrSetup/dawnV1 {
+      allow get: if owns(uid);
+    }
+    match /users/{uid}/codes/{codeId} {
+      allow get, list: if owns(uid);
+      allow create: if owns(uid) && valid(uid,request.resource.data) &&
+        request.resource.data.createdAt == request.time;
+      allow update: if owns(uid) && resource.data.uid == uid &&
+        valid(uid,request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if owns(uid) && resource.data.uid == uid;
+    }
+  }
+}
