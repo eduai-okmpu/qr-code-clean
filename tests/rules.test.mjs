@@ -7,7 +7,9 @@ const now=Math.floor(Date.now()/1000);
 const enc=o=>Buffer.from(JSON.stringify(o)).toString('base64url');
 function testHeaders(uid){
   const headers={'Content-Type':'application/json'};
-  if(uid)headers.Authorization='Bearer '+enc({alg:'none',typ:'JWT'})+'.'+enc({aud:'demo-qr-code',sub:uid,user_id:uid,iat:now,exp:now+3600,auth_time:now,iss:'https://securetoken.google.com/demo-qr-code',firebase:{sign_in_provider:'custom'}})+'.';
+  const verified=uid!=='unverified';
+  if(!verified)uid='qr-creator';
+  if(uid)headers.Authorization='Bearer '+enc({alg:'none',typ:'JWT'})+'.'+enc({aud:'demo-qr-code',sub:uid,email_verified:verified,user_id:uid,iat:now,exp:now+3600,auth_time:now,iss:'https://securetoken.google.com/demo-qr-code',firebase:{sign_in_provider:'custom'}})+'.';
   return headers;
 }
 const map=obj=>Object.fromEntries(Object.entries(obj).map(([k,v])=>[k,typeof v==='string'?{stringValue:v}:typeof v==='number'?{integerValue:v}:typeof v==='boolean'?{booleanValue:v}:{mapValue:{fields:map(v)}}]));
@@ -26,9 +28,26 @@ function commit(item,update=false){
   if(update)write.updateMask={fieldPaths:Object.keys(item)};
   return {writes:[write]};
 }
-await check(owner,root+'/qrSetup/dawnV1',404);
-await check(owner,root+'/qrSetup/locked');
-await check(other,root+'/qrSetup/dawnV1');
+// The local emulator's privileged fixture sets the same document as the console.
+const setup='/access/owner';
+const fixture=async(method,fields)=>{
+  const res=await fetch(base+setup,{method,headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:fields&&JSON.stringify({fields:map(fields)})});
+  assert(res.ok);
+};
+await fixture('DELETE');
+await check(owner,setup);
+await check(owner,':commit',403,commit(data));
+await check(other,setup,403,{fields:map({uid:other})},'PATCH');
+await fixture('PATCH',{uid:owner});
+await check(owner,setup,200);
+await check(owner,'/access/locked');
+await check(other,setup);
+await check(null,setup);
+await check(owner,setup,403,{fields:map({uid:other})},'PATCH');
+await check(other,'/users/'+other+'/codes');
+await check(other,'/users/'+other+'/codes/own',403,{fields:map(data)},'PATCH');
+await check('unverified',codes);
+await check('unverified',':commit',403,commit(data));
 await check(null,':commit',403,commit(data));
 await check(other,':commit',403,commit(data));
 for(const patch of [{uid:other},{a:'unknown'},{name:'a'.repeat(81)},{type:'wifi',values:{ssid:'Guest',security:'WPA',hidden:false,password:''}},{style:{...defaults,margin:-1}},{type:'text',values:{text:42}}])await check(owner,':commit',403,commit({...data,...patch}));

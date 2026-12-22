@@ -2,7 +2,9 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     function owns(uid) {
-      return request.auth != null && request.auth.uid == uid;
+      return request.auth != null && request.auth.uid == uid &&
+        request.auth.token.email_verified == true &&
+        get(/databases/$(database)/documents/access/owner).data.uid == uid;
     }
     function str(value, max) {
       return value is string && value.size() <= max;
@@ -44,8 +46,10 @@ service cloud.firestore {
         d.createdAt is timestamp && d.updatedAt == request.time &&
         validFields(d.type,d.values) && validStyle(d.style);
     }
-    match /users/{uid}/qrSetup/dawnV1 {
-      allow get: if owns(uid);
+    // Set this one UID from the Firebase console. No client can claim ownership.
+    match /access/owner {
+      allow get: if request.auth != null && resource.data.uid == request.auth.uid;
+      allow list, write: if false;
     }
     match /users/{uid}/codes/{codeId} {
       allow get, list: if owns(uid);

@@ -1,3 +1,4 @@
+import {choices,colorPicker} from './controls.js';
 import {icon} from './art.js';
 import {types,fields,defaults,generate,payload,forgetMatrix} from './qr.js';
 import {setupAccount} from './account.js';
@@ -11,18 +12,52 @@ function toast(message) {
   clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>$('toast').hidden=true,3500);
 }
-for(const [k,name] of Object.entries(types)) $('type').add(new Option(name,k));
-for(const id of ['size','exportSize']) for(const n of [256,512,1024,2048,4096]) $(id).add(new Option(n+' px',n));
-for(let n=4;n<=12;n++)$('margin').add(new Option(n+' modules',n));
-const styleFields=['ink','paper','size','margin','logoSize'];
+const setType=choices($('types'),Object.entries(types),next=>{
+  const values=collect();delete values.password;
+  drafts.set(type,values);
+  type=next;showForm(drafts.get(type));
+},key=>icon(icons[key]));
+const change=(key,value)=>{
+  if(value!==null)style[key]=value;
+  showStyle();refresh();
+};
+const setShape=choices($('shapes'),[['square','Square'],['rounded','Soft'],['circle','Round']],v=>change('shape',v),()=>{
+  const marks=document.createElement('b');marks.className='marks';return marks;
+});
+const setFormat=choices($('format'),[['PNG','PNG'],['SVG','SVG']],()=>refresh());
+const setLogoSize=choices($('logoSize'),[[10,'10%'],[14,'14%'],[18,'18%']],v=>change('logoSize',Number(v)));
+const setSize=choices($('size'),[256,512,1024,2048,4096].map(n=>[n,n+' × '+n+' px']),v=>{
+  $('sizeMenu').hidePopover();change('size',Number(v));$('sizeBtn').focus();
+});
+$('size').addEventListener('click',()=>$('sizeMenu').hidePopover());
+const setInk=colorPicker($('ink'),[['#193f36','Pine'],['#161818','Black'],['#204578','Blue'],['#633b65','Plum'],['#93432b','Copper'],['#385a51','Spruce']],v=>change('ink',v));
+const setPaper=colorPicker($('paper'),[['#ffffff','White'],['#fff6de','Ivory'],['#e1f2df','Mist'],['#e2edff','Ice'],['#f4e6fa','Lilac'],['#ffded1','Blush']],v=>change('paper',v));
+for(const key of ['ink','paper','size']){
+  const menu=$(key+'Menu'),button=$(key+'Btn');
+  function place(){
+    const r=button.getBoundingClientRect();
+    const top=r.bottom+9+menu.offsetHeight<innerHeight?r.bottom+9:r.top-9-menu.offsetHeight;
+    menu.style.top=Math.max(8,top)+'px';
+    menu.style.left=Math.max(8,Math.min(innerWidth-menu.offsetWidth-8,key==='ink'?r.left:r.right-menu.offsetWidth))+'px';
+  }
+  menu.addEventListener('toggle',()=>{
+    if(menu.matches(':popover-open')){
+      place();button.setAttribute('aria-expanded','true');
+      menu.querySelector('[aria-checked="true"],[aria-pressed="true"],input')?.focus({preventScroll:true});
+    }else button.setAttribute('aria-expanded','false');
+  });
+  for(const e of ['scroll','resize'])window.addEventListener(e,()=>{if(menu.matches(':popover-open'))place()},{passive:true});
+}
+$('more').onclick=()=>change('margin',Math.min(12,style.margin+1));
+$('less').onclick=()=>change('margin',Math.max(4,style.margin-1));
 function showStyle(){
-  for(const key of styleFields) $(key).value=style[key];
-  $('exportSize').value=style.size;
+  setInk(style.ink);setPaper(style.paper);setShape(style.shape);setLogoSize(style.logoSize);setSize(style.size);
+  $('margin').textContent=style.margin;
+  $('less').disabled=style.margin===4;$('more').disabled=style.margin===12;
   $('inkChip').style.background=style.ink;
   $('paperChip').style.background=style.paper;
   $('logoOptions').hidden=!style.logo;
-  $('uploadText').textContent=style.logo?'Replace logo':'Add a logo';
-  document.querySelectorAll('[data-form]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.form===style.shape)));
+  $('uploadText').textContent=style.logo?'Change logo':'Add logo';
 }
 function collect(){
   const result={};
@@ -43,20 +78,22 @@ function secureNetwork(){
   if(open)el.value='';
 }
 function showForm(values={}){
-  $('type').value=type;
+  setType(type);
   $('copy').hidden=type==='wifi';
-  $('type').parentElement.dataset.name=type==='url'?'Website link':types[type];
-  $('typeIcon').replaceChildren(icon(icons[type]));
+  $('emptyText').textContent={url:'Enter a website address',phone:'Enter a phone number',contact:'Add a name or company',wifi:'Enter the network details',text:'Write a message',geo:'Add coordinates',email:'Enter an email address'}[type];
   $('editing').hidden=!editing;
   $('editing').textContent=editing?'Editing · '+editing.name:'';
   const form=$('fields');form.replaceChildren();
   for(const [id,title,example,kind] of fields[type]){
-    const label=document.createElement('label');
-    const input=document.createElement(kind==='textarea'||kind==='select'?kind:'input');
+    const label=document.createElement(kind==='select'?'div':'label');
+    const input=document.createElement(kind==='textarea'?'textarea':kind==='select'?'div':'input');
     input.id='f-'+id;
     input.setAttribute('aria-label',title);
     if(kind==='select'){
-      for(const [v,t] of [['WPA','WPA / WPA2'],['WEP','WEP'],['nopass','Open network']])input.add(new Option(t,v));
+      input.className='segment';
+      const setSecurity=choices(input,[['WPA','WPA / WPA2'],['WEP','WEP'],['nopass','Open']],()=>{secureNetwork();refresh()});
+      setSecurity(values.security||'WPA');
+      label.className='security';label.append(title,input);form.append(label);continue;
     }else if(kind==='checkbox')input.type='checkbox';
     else {
       if(kind==='password'){input.type='password';input.autocomplete='new-password'}
@@ -69,9 +106,9 @@ function showForm(values={}){
       if(values[id]!=null)input.value=values[id];
       if(type==='url'||type==='phone'){
         label.className='single';
-        const ok=document.createElement('i');ok.id='valid';ok.append(icon('check'));label.append(input,ok);
+        label.append(title,input);
       }else{
-        if(type==='contact'&&['first','last'].includes(id)||type==='geo')label.className='half';
+        if(type==='contact'||type==='geo')label.className='half';
         label.append(title,input);
       }
     }
@@ -95,14 +132,14 @@ function invalidate(){
   current=null;
   $('copy').disabled=$('download').disabled=$('save').disabled=true;
   $('preview').hidden=true;$('empty').hidden=false;
-  if($('valid'))$('valid').hidden=true;
+
 }
 function svgBlob(source){return new Blob([source],{type:'image/svg+xml;charset=utf-8'})}
 function refresh(touched=true){
   clearTimeout(timer);
   const values=collect();
   const format=$('format').value;
-  $('spec').textContent=format+' · '+style.size+' × '+style.size+' px';
+  $('spec').textContent=style.size+' px';
   $('downloadLabel').textContent='Download '+format;
   try{
     const data=payload(type,values);
@@ -111,9 +148,10 @@ function refresh(touched=true){
     if(previewURL)URL.revokeObjectURL(previewURL);
     previewURL=URL.createObjectURL(svgBlob(svg));
     $('preview').src=previewURL;
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('preview').animate([{opacity:.8,transform:'scale(.986)'},{opacity:1,transform:'scale(1)'}],{duration:235,easing:'ease-out'});
     $('preview').hidden=false;$('empty').hidden=true;
     $('copy').disabled=$('download').disabled=$('save').disabled=false;
-    if($('valid'))$('valid').hidden=false;
+
     feedback(warnings.join(' '));
   }catch(e){
     invalidate();forgetMatrix();
@@ -129,23 +167,6 @@ $('fields').oninput=()=>{
   timer=setTimeout(refresh,110);
 };
 $('fields').onsubmit=e=>{e.preventDefault();refresh()};
-$('type').onchange=()=>{
-  const values=collect();delete values.password;
-  drafts.set(type,values);
-  type=$('type').value;
-  showForm(drafts.get(type));
-};
-for(const b of document.querySelectorAll('[data-form]'))b.onclick=()=>{style.shape=b.dataset.form;showStyle();refresh()};
-for(const key of styleFields)$(key).oninput=()=>{
-  style[key]=['ink','paper'].includes(key)?$(key).value:Number($(key).value);
-  showStyle();refresh();
-};
-$('exportSettings').onclick=()=>{
-  $('exportOptions').hidden=!$('exportOptions').hidden;
-  $('exportSettings').setAttribute('aria-expanded',String(!$('exportOptions').hidden));
-};
-$('format').onchange=()=>refresh();
-$('exportSize').onchange=()=>{style.size=Number($('exportSize').value);showStyle();refresh()};
 $('reset').onclick=()=>{logoJob++;style={...defaults};showStyle();refresh()};
 $('removeLogo').onclick=()=>{logoJob++;style.logo='';showStyle();refresh()};
 $('logo').onchange=async e=>{
@@ -165,8 +186,8 @@ function load(record){
   ++logoJob;drafts.clear();forgetMatrix();
   editing=record?.id?{id:record.id,name:record.name,createdAt:record.createdAt}:null;
   type=record?.type||'url';style={...defaults,...record?.style};
-  $('format').value=record?.format||'PNG';
-  $('design').open=false;$('exportOptions').hidden=true;$('exportSettings').setAttribute('aria-expanded','false');
+  setFormat(record?.format||'PNG');
+
   showStyle();showForm(record?.values);
 }
 $('new').onclick=()=>{load();$('f-url').focus();toast('New code started')};
@@ -200,7 +221,7 @@ $('download').onclick=async()=>{
   if(!current)return;
   const record=current;
   $('download').disabled=true;$('downloadLabel').textContent='Preparing…';
-  try{await download(record);toast('Your '+record.format+' is ready')}
+  try{await download(record);toast('Your '+record.format+' is ready');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('download').animate([{transform:'scale(.97)'},{transform:'scale(1.015)'},{transform:'scale(1)'}],{duration:340,easing:'ease-out'})}
   catch{feedback('Export failed. Try a smaller size or SVG.',true)}
   finally{$('download').disabled=!current;$('downloadLabel').textContent='Download '+$('format').value}
 };
@@ -209,6 +230,10 @@ $('f-url').addEventListener('focus',e=>e.target.select(),{once:true});
 setupAccount({
   snapshot:()=>current&&{...current,editing},
   load,download,toast,
-  clear:()=>{if(editing)load()},
+  clear:()=>load(),
   unbind:id=>{if(editing?.id===id){editing=null;$('editing').hidden=true}}
 });
+$('designToggle').onclick=()=>{
+  const toggle=$('designToggle');
+  toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
+};

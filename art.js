@@ -1,4 +1,8 @@
+import {landscape} from './valley.js';
 const paths={
+minus:'M5 12H19',reset:'M3 4V10H9M3 10A9 9 0 1 1 4 17',lock:'M5 10H19V21H5ZM8 10V7A4 4 0 0 1 16 7V10M12 15V17',
+upload:'M12 16V3M7 8L12 3L17 8M4 15V20H20V15',
+copy:'M8 8H20V21H8ZM15 5V3H3V15H5',
 play:'M6 4L19 12L6 20Z',pause:'M8 4V20M16 4V20',arrow:'M6 18L18 6M6 6H18V18',close:'M5 5L19 19M5 19L19 5',folder:'M2 5H9L12 8H22V20H2Z',qr:'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM14 14H17V17H14ZM19 19H21V21H19Z',
 user:'M20 21v-2a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v2 M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z',
 link:'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
@@ -19,20 +23,6 @@ const s=document.createElementNS(ns,'svg'),p=document.createElementNS(ns,'path')
 s.setAttribute('viewBox','0 0 '+box+' '+box);s.setAttribute('class',cls);s.setAttribute('aria-hidden','true');
 p.setAttribute('d',d);s.append(p);return s
 }
-let seed=14;
-function random(){seed=(seed*16807)%2147483647;return seed/2147483647}
-const wood=document.querySelector('.pines');
-for(let n=0;n<80;n++){
-const x=n<40?random()*222:1000-random()*222;
-const edge=Math.min(x,1000-x);
-const y=534+edge*.17;
-const h=(24+random()*115)*(1-edge/260);
-const tree=document.createElementNS(ns,'path');
-let a='M0 0L-1 100H1L0 0';
-for(let j=1;j<=11;j++){let w=2+j*1.05;let t=j*7.6;a+='M0 '+(t-8)+'L-'+w+' '+(t+8)+'L0 '+(t+4)+'L'+w+' '+(t+8)+'Z'}
-tree.setAttribute('d',a);tree.setAttribute('fill',n%3?'#193f36':'#244c42');tree.setAttribute('transform','translate('+x+' '+(y-h)+') scale('+h/100+')');wood.append(tree)
-}
-
 export function icon(name){
   const node=svg(paths[name],24,'ico');
   for(const [key,value] of Object.entries({stroke:'currentColor','stroke-width':1.75,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'}))node.setAttribute(key,value);
@@ -43,8 +33,12 @@ const motion=document.getElementById('motion');
 function toggle(paused){
   document.body.classList.toggle('paused',paused);
   motion.setAttribute('aria-label',paused?'Play animation':'Pause animation');
+  document.dispatchEvent(new Event('motionchange'));
   motion.title=motion.getAttribute('aria-label');
   motion.replaceChildren(icon(paused?'play':'pause'));
 }
-toggle(false);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+toggle(reduced.matches);
+reduced.addEventListener('change',()=>toggle(reduced.matches));
+landscape();
 motion.onclick=()=>toggle(!document.body.classList.contains('paused'));

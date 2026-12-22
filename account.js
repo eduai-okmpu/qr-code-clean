@@ -1,9 +1,8 @@
+import {choices} from './controls.js';
 import {types,payload,checkStyle} from './qr.js';
 const $=id=>document.getElementById(id);
 const errors={
-  'auth/email-already-in-use':'This email is already registered. Sign in instead.',
   'auth/invalid-email':'Enter a valid email address.',
-  'auth/weak-password':'Use a stronger password with at least 6 characters.',
   'auth/invalid-credential':'Check your email and password.',
   'auth/invalid-login-credentials':'Check your email and password.',
   'auth/too-many-requests':'Too many attempts. Try again later.',
@@ -56,37 +55,35 @@ export function setupAccount(app){
     catch(e){if(modal.open&&view===version)message(explain(e))}
     finally{button.disabled=false;button.textContent=old}
   }
+  function setOwner(next){
+    if(user&&user.uid!==next?.uid){if(modal.open)close();app.clear()}
+    user=next;
+    $('accountLabel').textContent=user?'Account':'Owner sign in';
+    $('library').hidden=$('save').hidden=!user?.emailVerified;
+  }
   function connect(){
-    if(!ready)ready=import('./cloud.js').then(api=>new Promise(resolve=>{
+    if(!ready)ready=import('./cloud.js').then(async api=>{
       cloud=api;
-      cloud.subscribe(next=>{
-        if(user&&user.uid!==next?.uid){close();app.clear()}
-        user=next;
-        $('accountLabel').textContent=user?'Account':'Sign in';
-        resolve();
-      });
-    })).catch(e=>{ready=null;throw e});
+      setOwner(await cloud.restore(()=>setOwner(null)));
+    }).catch(e=>{ready=null;throw e});
     return ready;
   }
-  connect().catch(()=>{});
+  connect().catch(()=>setOwner(null));
   function authForm(mode,done,emailValue=''){
-    const reg=mode==='register',reset=mode==='reset';
-    open(reg?'Create account':reset?'Reset password':'Welcome back');
+    const reset=mode==='reset';
+    open(reset?'Reset password':'Owner sign in');
     const form=el('form',null,'stack');form.noValidate=true;
-    panel.append(el('p',reset?'Enter your email to request a password reset link.':'Sign in to manage your codes. Downloads are always free.','hint'),form);
-    const name=reg?field(form,'Name (optional)','text','name',false):null;
-    if(name)name.maxLength=70;
+    panel.append(el('p',reset?'Request a password reset link for the owner account.':'This library is private. Anyone can create and download QR codes without an account.','hint'),form);
     const email=field(form,'Email','email','email');email.value=emailValue;
-    const pw=reset?null:field(form,'Password','password',reg?'new-password':'current-password');
-    if(reg)pw.placeholder='At least 6 characters';
-    if(!reg&&!reset)form.append(btn('Forgot password?',()=>authForm('reset',done,email.value),'link'));
-    const submit=el('button',reg?'Create account':reset?'Send reset link':'Sign in','primary');
+    const pw=reset?null:field(form,'Password','password','current-password');
+    if(!reset)form.append(btn('Forgot password?',()=>authForm('reset',done,email.value),'link'));
+    const submit=el('button',reset?'Send reset link':'Sign in','primary');
     submit.type='submit';form.append(submit);
-    form.append(btn(reg||reset?'Back to sign in':'Create an account',()=>authForm(reg||reset?'login':'register',done,email.value),'link'));
+    if(reset)form.append(btn('Back to sign in',()=>authForm('login',done,email.value),'link'));
     form.onsubmit=e=>{
       e.preventDefault();
       if(!email.value.trim()||!email.validity.valid||!email.value.split('@').pop().includes('.')){message('Enter a valid email address.');email.focus();return}
-      if(pw&&(!pw.value||reg&&pw.value.length<6)){message(reg?'Use at least 6 characters.':'Enter your password.');pw.focus();return}
+      if(pw&&!pw.value){message('Enter your password.');pw.focus();return}
       run(submit,async live=>{
         await connect();if(!live())return;
         const address=email.value.trim();
@@ -95,14 +92,10 @@ export function setupAccount(app){
           if(live())message('If this account exists, check your inbox for a reset link.',true);
           return;
         }
-        if(reg){
-          try{await cloud.signup(address,pw.value,name.value.trim())}
-          catch(e){if(user&&live()){profile();message('Account created. '+explain(e));return}throw e}
-          if(live()){profile();message('Account created. Check your email to verify your address.',true)}
-        }else{
-          await cloud.login(address,pw.value);
-          if(live())done();
-        }
+        const owner=await cloud.login(address,pw.value);
+        if(!live()){await cloud.logout();return}
+        setOwner(owner);
+        if(owner.emailVerified)done();else profile();
       });
     };
   }
@@ -116,13 +109,14 @@ export function setupAccount(app){
       panel.append(btn('Resend verification email',e=>run(e.currentTarget,async live=>{
         await cloud.verify();if(live())message('Verification email sent.',true)
       })),btn('Check verification',e=>run(e.currentTarget,async live=>{
-        await user.reload();if(live())profile()
+        await user.reload();await user.getIdToken(true);if(live()){setOwner(user);profile()}
       }),'link'));
     }
     user.getIdTokenResult().then(token=>{
       if(view===version&&token.claims.admin===true&&user?.emailVerified)panel.append(el('p','Administrator · verified account'));
     }).catch(()=>{});
-    panel.append(btn('My codes',library,'primary'),btn('Sign out',e=>run(e.currentTarget,async()=>{
+    if(user.emailVerified)panel.append(btn('My codes',library,'primary'));
+    panel.append(btn('Sign out',e=>run(e.currentTarget,async()=>{
       await cloud.logout();app.toast('Signed out');
     }),'link'));
   }
@@ -172,10 +166,10 @@ export function setupAccount(app){
       panel.replaceChildren();
       const newCode=btn('Create a code',()=>{app.load();close()},'primary');
       if(!list.length){panel.append(el('p','No codes yet. Create your first QR code and select the bookmark to save it.'),newCode);return}
-      const filters=el('div',null,'filters'),q=el('input'),filter=el('select'),items=el('div',null,'stack');
+      const filters=el('div',null,'filters'),q=el('input'),filter=el('div',null,'filterTypes'),items=el('div',null,'stack');
       q.placeholder='Search by name';q.type='search';q.setAttribute('aria-label',q.placeholder);
-      filter.setAttribute('aria-label','Filter by type');filter.add(new Option('All types',''));
-      for(const [key,name] of Object.entries(types))filter.add(new Option(name,key));
+      filter.setAttribute('aria-label','Filter by type');
+      choices(filter,[['','All'],...Object.entries(types)],()=>render());
       filters.append(q,filter);panel.append(filters,items,newCode);
       const date=t=>t.toDate().toLocaleDateString('en-US',{dateStyle:'medium'});
       function render(){
@@ -198,7 +192,7 @@ export function setupAccount(app){
         }
         if(!items.childElementCount)items.append(el('p','No codes match this search.'));
       }
-      q.oninput=filter.onchange=render;render();
+      q.oninput=render;render();
     }catch(e){if(view===version){panel.replaceChildren(btn('Try again',library));message(explain(e))}}
   }
   $('account').onclick=()=>authorized(profile);
@@ -215,7 +209,7 @@ export function setupAccount(app){
   $('privacy').onclick=()=>{
     open('Privacy & sharing');
     panel.append(el('p','QR codes are created in your browser. You can download them without signing in. Anyone who scans a code can read its contents.'),
-      el('p','Firebase handles sign-in. Only codes you explicitly save are sent to cloud storage. Delete a saved code from My codes. Protected Wi-Fi codes are download-only.'),
+      el('p','The private library is limited to the site owner. Only codes the owner explicitly saves are sent to Firebase. Protected Wi-Fi codes are download-only.'),
       el('p','These are static QR codes. Editing a saved code creates a new image. Changing printed links and counting visits require a redirect server and are unavailable here.'),
       btn('Got it',close,'primary'));
   };

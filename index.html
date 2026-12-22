@@ -7,60 +7,59 @@
 <meta name="description" content="Make a QR code for a website, text, Wi-Fi, contact, email, phone or location. Customize and download it as a PNG or SVG in your browser.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://apis.google.com; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://qr-code-4e32c.firebaseapp.com; frame-src https://qr-code-4e32c.firebaseapp.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'">
-<title>QR Code — Share what matters</title>
+<title>QR Code — Create a QR code</title>
 <link rel="icon" href="./icon.svg">
-<link rel="stylesheet" href="./style.css">
+<link rel="preload" as="font" type="font/woff2" href="./fonts/dm-sans.woff2" crossorigin>
+<link rel="stylesheet"  href="./style.css">
 <script type="module" src="./app.js"></script>
 </head>
 <body>
-<div class="landscape" aria-hidden="true">
-<div class="sun"></div>
-<svg class="birds" viewBox="0 0 150 80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M11 49q12-4 18 5q4-12 19-14"/><path d="M64 16q14-3 22 7Q92 9 108 9"/><path d="M101 57q10-3 16 4q3-9 15-11"/></svg>
-<svg class="scene" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
-<defs><filter id="qrm-grain"><feTurbulence type="fractalNoise" baseFrequency=".53" numOctaves="3" stitchTiles="stitch"/></filter></defs>
-
-<path fill="#e4e7d3" d="M0 267Q81 230 165 294T357 314Q452 304 523 320T703 272Q818 211 870 246T1000 173V600H0Z"/>
-<path class="ridge" fill="#c2d3bb" d="M0 327Q102 259 179 306T362 369L534 375Q723 319 780 349T1000 237V600H0Z"/>
-<path fill="#91b5a3" d="M0 292Q77 312 117 355T248 410Q314 396 440 416T687 406C802 353 850 413 1000 326V600H0Z"/>
-<path class="foothills" fill="#689582" d="M0 386Q94 352 168 407T417 491Q630 484 741 429T1000 388V600H0Z"/>
-<path fill="#417560" d="M0 408C96 417 165 483 269 494Q533 529 748 477T1000 433V600H0Z"/>
-<path fill="#2c594c" d="M0 538Q153 462 362 527T710 544Q800 505 1000 461V600H0Z"/>
-<g class="pines"></g>
-<path fill="#173f36" d="M0 518Q104 492 256 546T538 583C793 592 838 504 1000 518V600H0Z"/>
-<path fill="#11352e" d="M0 552Q70 513 242 568T609 600H0ZM1000 546Q895 546 735 600H1000Z"/>
-<rect width="1000" height="600" opacity=".105" filter="url(#qrm-grain)"/>
-</svg>
-</div>
+<div class="landscape" aria-hidden="true"><canvas id="valley"></canvas><canvas id="life"></canvas></div>
 <header><a class="brand" href="./" aria-label="QR Code home"><svg class="logo" viewBox="0 0 30 30" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M0 0H13V13H0ZM4 4V9H9V4ZM17 0H30V13H17ZM21 4V9H26V4ZM0 17H13V30H0ZM4 21V26H9V21Z"/><path d="M17 17H23V23H17ZM24 24H30V30H24ZM25 17H30V21H25ZM17 25H21V30H17Z"/></svg>QR Code</a>
-<nav><button class="quiet" id="library"><i data-i="folder"></i>My codes</button><button class="outline" id="account"><i data-i="user"></i><span id="accountLabel">Sign in</span></button></nav></header>
+<nav><button id="library" hidden><i data-i="folder"></i>My codes</button><button class="quiet" id="new"><i data-i="plus"></i>New code</button></nav></header>
 <main>
-<div class="intro"><h1>Share <em>what matters</em></h1><p>Create a QR code in seconds. No sign-up needed.</p></div>
+<div class="intro"><h1>Create a <em>QR code</em></h1></div>
 <section id="studio" aria-label="QR code generator">
-<div class="formside">
-<div class="typebar"><label class="type"><i id="typeIcon"></i><select id="type" aria-label="QR code type"></select><i data-i="chevron-down"></i></label>
-<button id="new" title="Start a new code" class="icon" aria-label="New code"><i data-i="plus"></i></button></div>
-<div id="editing" hidden></div>
-<form id="fields" novalidate autocomplete="off"></form>
-<div class="settings"><span>Dot shape</span><div id="shapes" aria-label="Dot shape" role="group"><button data-form="square" aria-label="Square dots" title="Square"><b></b></button><button data-form="rounded" aria-label="Rounded dots" title="Rounded"><b></b></button><button data-form="circle" aria-label="Round dots" title="Round"><b></b></button></div></div>
-<details id="design"><summary><i data-i="sliders-horizontal"></i>Customize <span class="swatches"><b id="inkChip"></b><b id="paperChip"></b></span><i data-i="chevron-down"></i></summary>
-<div class="grid">
-<label>Dots<input id="ink" type="color"></label><label>Background<input id="paper" type="color"></label>
-<label>Size<select id="size"></select></label><label>Margin<select id="margin"></select></label>
-</div>
-<label class="logoUpload"><i data-i="plus"></i><span id="uploadText">Add a logo</span><input id="logo" type="file" aria-label="Choose a logo" accept="image/png,image/jpeg,image/webp"></label>
-<div id="logoOptions" hidden><label>Logo size<select id="logoSize"><option value="10">Small · 10%</option><option value="14">Medium · 14%</option><option value="18">Large · 18%</option></select></label><button id="removeLogo" class="link">Remove logo</button></div>
-<div class="designActions"><button class="link" id="reset">Reset style</button><button class="link" id="copy">Copy content</button></div></details>
-</div>
-<div class="result"><div id="proof"><img id="preview" alt="Your QR code"><div id="empty" hidden><i data-i="qr"></i>Preview</div></div>
-<button id="exportSettings" class="quiet" title="Change size or format"><span id="spec"></span><i data-i="chevron-down"></i></button>
-<div id="exportOptions" hidden><label>Format<select id="format"><option>PNG</option><option>SVG</option></select></label><label>Size<select id="exportSize"></select></label></div>
-</div>
-<div id="actions"><p id="feedback" role="status" hidden></p>
-<div class="actionrow"><button id="download" class="primary"><i data-i="download"></i><span id="downloadLabel">Download PNG</span></button><button id="save" class="outline" aria-label="Save to my codes" title="Save to my codes"><i data-i="bookmark"></i></button></div></div>
+  <div id="types" aria-label="Code type"></div>
+  <div class="workbench">
+    <div class="editor">
+      <div id="editing" hidden></div>
+      <div class="entry">
+        <form id="fields" novalidate autocomplete="off"></form>
+        <button id="copy" title="Copy content" aria-label="Copy content"><i data-i="copy"></i></button>
+      </div>
+      <div class="rule"></div>
+      <button id="designToggle" aria-expanded="false" aria-controls="styling"><i data-i="sliders-horizontal"></i>Customize design<i data-i="chevron-down"></i></button>
+      <div id="styling"><div class="line"><h2>Design</h2><button id="reset" title="Reset style"><i data-i="reset"></i>Reset</button></div>
+      <div id="shapes" class="segment" aria-label="Dot shape"></div>
+      <div class="two colors">
+        <button id="inkBtn" class="control" popovertarget="inkMenu"><b id="inkChip"></b>Dots<i data-i="chevron-down"></i></button>
+        <button id="paperBtn" class="control" popovertarget="paperMenu"><b id="paperChip"></b>Background<i data-i="chevron-down"></i></button>
+      </div>
+      <div class="two">
+        <label class="logoUpload"><i data-i="upload"></i><span id="uploadText">Add logo</span><input id="logo" type="file" aria-label="Choose a logo" accept="image/png,image/jpeg,image/webp"></label>
+        <div class="step"><span>Margin</span><button id="less" aria-label="Decrease margin"><i data-i="minus"></i></button><output id="margin" aria-label="Margin in modules"></output><button id="more" aria-label="Increase margin"><i data-i="plus"></i></button></div>
+      </div>
+      <div id="logoOptions" hidden><div id="logoSize" class="segment" aria-label="Logo size"></div><button aria-label="Remove logo" title="Remove logo" id="removeLogo"><i data-i="close"></i></button></div>
+      </div>
+    </div>
+    <div class="result">
+      <div id="proof"><img id="preview" alt="Your QR code"><div id="empty" hidden><i data-i="qr"></i><span id="emptyText">Enter your content</span></div></div>
+      <div class="export">
+        <div class="segment" id="format" aria-label="File format"></div>
+        <button class="control" id="sizeBtn" popovertarget="sizeMenu"><span id="spec"></span><i data-i="chevron-down"></i></button>
+      </div>
+      <p id="feedback" role="status" hidden></p>
+      <div class="actionrow"><button id="download" class="primary"><i data-i="download"></i><span id="downloadLabel">Download PNG</span></button><button hidden id="save" class="outline" aria-label="Save to my codes" title="Save to my codes"><i data-i="bookmark"></i></button></div>
+    </div>
+  </div>
 </section>
-<noscript>Turn on JavaScript to generate a QR code in your browser.</noscript>
+<noscript>Enable JavaScript to generate QR codes in your browser.</noscript>
 </main>
-<footer><div><button id="motion" aria-label="Pause animation"></button><button id="privacy">Privacy</button></div><a href="mailto:qrcode.support@gmail.com">Support <i data-i="arrow"></i></a></footer>
+<footer><div><button id="motion" aria-label="Pause animation"></button><button id="privacy">Privacy</button><a href="mailto:qrcode.support@gmail.com">Support <i data-i="arrow"></i></a></div><button id="account"><i data-i="lock"></i><span id="accountLabel">Owner sign in</span></button></footer>
+<div id="inkMenu" class="popover" popover><h3>Dot color</h3><div id="ink" aria-label="Dot color"></div></div>
+<div id="paperMenu" class="popover" popover><h3>Background color</h3><div id="paper" aria-label="Background color"></div></div>
+<div id="sizeMenu" class="popover" popover><h3>Export size</h3><div id="size" aria-label="Export size"></div></div>
 <dialog id="modal" aria-labelledby="heading"><div class="dialoghead"><h2 id="heading"></h2><button id="close" class="icon" aria-label="Close"><i data-i="close"></i></button></div><div id="panel"></div><p id="notice" role="status" hidden></p></dialog>
 <div id="toast" role="status" hidden></div>
 </body>
